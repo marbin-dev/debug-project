@@ -42,12 +42,17 @@ public class BookingService {
                 .orElseThrow(() -> new RuntimeException("Concert not found"));
 
         // Compute total price
-        booking.setTotalPrice(BigDecimal.ZERO);
+        int tickets = booking.getNumberOfTickets();
+        if (concert.getAvailableSeats() < tickets){
+            throw new RuntimeException("Not enough seats available");
+        }
 
         // Set booking date and concert reference
+       concert.setAvailableSeats(concert.getAvailableSeats() - tickets);
+
+        booking.setTotalPrice(BigDecimal.ZERO);
         booking.setBookingDate(LocalDate.now());
         booking.setConcert(concert);
-
         return bookingRepository.save(booking);
     }
 
